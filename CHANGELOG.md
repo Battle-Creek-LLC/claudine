@@ -6,6 +6,12 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- The entrypoint no longer runs `chown -R` on `/home/claude` at every start. It
+  runs only when the directory has the wrong owner, for example after Zed's UID
+  remap. On a large home volume the old behavior kept a CPU core busy for
+  minutes after each start.
+
 ## [0.14.0] - 2026-11-12
 
 ### Changed

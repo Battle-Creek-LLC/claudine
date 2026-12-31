@@ -13,8 +13,11 @@ fi
 
 # Ensure /home/claude belongs to the current claude UID. The HOME volume was
 # seeded by setup-home as root; after Zed's UID remap (or any passwd change)
-# claude's UID may differ, so reassert ownership every startup.
-if [ -d /home/claude ]; then
+# claude's UID may differ. The recursive chown takes minutes on a large volume,
+# so run it only when the top directory has the wrong owner. chown -R changes
+# the top directory last, so an interrupted run is repeated on the next start.
+if [ -d /home/claude ] &&
+    [ "$(stat -c '%u:%g' /home/claude)" != "$(id -u claude):$(id -g claude)" ]; then
     chown -R claude:claude /home/claude 2>/dev/null || true
 fi
 
